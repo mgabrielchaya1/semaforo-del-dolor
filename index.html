@@ -582,6 +582,31 @@
             </section>
         </main>
 
+        <!-- PANTALLA DE ÉXITO (cuando se envía directo a la ficha vía ?t=...) -->
+        <section id="successScreen" class="hidden px-5 py-8 flex-1 flex flex-col items-center justify-center text-center gap-5">
+            <div class="w-14 h-14 rounded-full bg-[#5E8F7A]/20 border border-[#79AD97]/40 flex items-center justify-center text-[#79AD97]">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <div class="space-y-2 max-w-sm">
+                <h2 class="text-lg font-bold text-white tracking-tight">¡Listo!</h2>
+                <p class="text-sm text-[#DCE3EA] leading-relaxed">
+                    Ya recibí tu reporte en tu ficha clínica. Lo reviso hoy y te escribo si hace falta ajustar algo.
+                </p>
+            </div>
+            <button
+                type="button"
+                id="successWhatsappBtn"
+                class="mt-2 w-full max-w-xs flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#242424] hover:bg-[#2E333A] border border-[#DCE3EA]/[0.1] text-[#9CA8B7] hover:text-[#F7F9FC] text-xs font-medium active:scale-[0.98] transition-all duration-150"
+            >
+                <span>Escribirle por WhatsApp (opcional)</span>
+            </button>
+            <p class="text-center font-mono text-[10px] tracking-[0.14em] text-[#687586] uppercase pt-2">
+                VOLVER – Recuperación Real · Salta
+            </p>
+        </section>
+
         <!-- BARRA INFERIOR DE ACCIÓN (Negro base #000000 como marco inferior Android) -->
         <footer class="bg-[#000000] border-t border-[#DCE3EA]/[0.08] px-4 pt-3.5 pb-6 flex flex-col gap-2.5">
             <!-- Botón Principal: Azul VOLVER #1F4268 (hover #2A5482) en formato píldora Android -->
@@ -632,6 +657,15 @@
 
             // Número oficial de WhatsApp de VOLVER – Recuperación Real
             const CLINIC_PHONE = '5493876562717';
+            const SUPABASE_URL = 'https://pjbtkyarycltnbxjqtyz.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_lcalNyLJWJWOLEbKmBPQRQ_zt_Dcwlh';
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const semaforoToken = (urlParams.get('t') || '').trim();
+            const mainEl = document.querySelector('main');
+            const footerEl = document.querySelector('footer');
+            const successScreenEl = document.getElementById('successScreen');
+            const successWhatsappBtn = document.getElementById('successWhatsappBtn');
 
             // Pre-carga de avatares dinámicos del Semáforo para transición instantánea
             const AVATAR_PATHS = {
@@ -997,14 +1031,83 @@
                 }, 2500);
             }
 
-            // Acción principal: Enviar por WhatsApp
-            sendWhatsappBtn.addEventListener('click', () => {
-                if (!validateForm()) return;
-
+            function openClassicWhatsApp() {
                 const message = buildCleanWhatsAppMessage();
                 const url = `https://api.whatsapp.com/send?phone=${CLINIC_PHONE}&text=${encodeURIComponent(message)}`;
                 window.open(url, '_blank', 'noopener,noreferrer');
+            }
+
+            const DIRECT_SUBMIT_HTML = `
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Enviar reporte directo a Gabriel</span>
+            `;
+
+            if (semaforoToken) {
+                sendWhatsappBtn.innerHTML = DIRECT_SUBMIT_HTML;
+            }
+
+            // Acción principal: Enviar directo a ficha (si hay ?t=) o por WhatsApp
+            sendWhatsappBtn.addEventListener('click', async () => {
+                if (!validateForm()) return;
+
+                if (!semaforoToken) {
+                    openClassicWhatsApp();
+                    return;
+                }
+
+                const prevHtml = sendWhatsappBtn.innerHTML;
+                sendWhatsappBtn.disabled = true;
+                sendWhatsappBtn.classList.add('opacity-70', 'cursor-not-allowed');
+                sendWhatsappBtn.innerHTML = '<span>Enviando a tu ficha...</span>';
+
+                try {
+                    const eva = Number(state.painLevel);
+                    const status = eva >= 7 ? 'red' : eva >= 4 ? 'amber' : 'green';
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_volver_semaforo`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: SUPABASE_KEY,
+                            Authorization: `Bearer ${SUPABASE_KEY}`
+                        },
+                        body: JSON.stringify({
+                            p_token: semaforoToken,
+                            p_eva: eva,
+                            p_status: status,
+                            p_evolution: state.evolution,
+                            p_symptoms: Array.from(state.symptoms),
+                            p_comment: commentInput.value.trim(),
+                            p_next_session: state.nextSession
+                        })
+                    });
+
+                    const data = await res.json().catch(() => null);
+                    if (res.ok && data && data.ok === true) {
+                        if (mainEl) mainEl.classList.add('hidden');
+                        if (footerEl) footerEl.classList.add('hidden');
+                        if (successScreenEl) successScreenEl.classList.remove('hidden');
+                        return;
+                    }
+                } catch (err) {
+                    console.error('Error enviando reporte a Supabase:', err);
+                }
+
+                // Fallback clásico por WhatsApp si falla la conexión a Supabase
+                sendWhatsappBtn.disabled = false;
+                sendWhatsappBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                sendWhatsappBtn.innerHTML = prevHtml;
+                openClassicWhatsApp();
             });
+
+            if (successWhatsappBtn) {
+                successWhatsappBtn.addEventListener('click', () => {
+                    const message = buildCleanWhatsAppMessage();
+                    const url = `https://wa.me/${CLINIC_PHONE}?text=${encodeURIComponent(message)}`;
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                });
+            }
 
             // Acción secundaria: Copiar resumen
             copySummaryBtn.addEventListener('click', async () => {
