@@ -522,8 +522,8 @@
                     ></textarea>
                 </div>
 
-                <!-- Próximo turno -->
-                <div>
+                <!-- Próximo turno (se oculta cuando el paciente entra con token ?t=, ya que se resuelve en el cierre interactivo) -->
+                <div id="nextSessionBlock">
                     <span class="block text-[15px] font-bold text-white tracking-tight mb-2.5">
                         Próximo turno
                     </span>
@@ -582,29 +582,177 @@
             </section>
         </main>
 
-        <!-- PANTALLA DE ÉXITO (cuando se envía directo a la ficha vía ?t=...) -->
-        <section id="successScreen" class="hidden px-5 py-8 flex-1 flex flex-col items-center justify-center text-center gap-5">
-            <div class="w-14 h-14 rounded-full bg-[#5E8F7A]/20 border border-[#79AD97]/40 flex items-center justify-center text-[#79AD97]">
-                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+        <!-- PANTALLA DE ÉXITO Y CIERRE INTERACTIVO (cuando se envía directo a la ficha vía ?t=...) -->
+        <section id="successScreen" class="hidden px-4 py-6 flex-1 flex flex-col gap-4">
+            <!-- Confirmación superior -->
+            <div class="flex items-center gap-3 px-1">
+                <div class="w-11 h-11 rounded-full bg-[#5E8F7A]/20 border border-[#79AD97]/40 flex items-center justify-center text-[#79AD97] shrink-0">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h2 id="successTitle" class="text-lg font-bold text-white tracking-tight">¡Reporte registrado!</h2>
+                    <p id="successSubtitle" class="text-xs text-[#9CA8B7]">
+                        Ya quedó guardado en tu ficha clínica y Gabriel recibió tu evolución.
+                    </p>
+                </div>
             </div>
-            <div class="space-y-2 max-w-sm">
-                <h2 class="text-lg font-bold text-white tracking-tight">¡Listo!</h2>
-                <p class="text-sm text-[#DCE3EA] leading-relaxed">
-                    Ya recibí tu reporte en tu ficha clínica. Lo reviso hoy y te escribo si hace falta ajustar algo.
+
+            <!-- Banner clínico condicional (3 en 1 o evolución favorable) -->
+            <div id="clinicalFeedbackCard" class="rounded-2xl border border-[#79AD97]/35 bg-[#5E8F7A]/12 p-4 space-y-1.5">
+                <span id="clinicalFeedbackTag" class="inline-block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#79AD97]">
+                    Evolución registrada
+                </span>
+                <p id="clinicalFeedbackText" class="text-sm text-[#EAF1F7] leading-relaxed">
+                    ¡Qué buena evolución! Seguí con las pautas y elegí cómo preferís continuar.
                 </p>
             </div>
-            <button
-                type="button"
-                id="successWhatsappBtn"
-                class="mt-2 w-full max-w-xs flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#242424] hover:bg-[#2E333A] border border-[#DCE3EA]/[0.1] text-[#9CA8B7] hover:text-[#F7F9FC] text-xs font-medium active:scale-[0.98] transition-all duration-150"
-            >
-                <span>Escribirle por WhatsApp (opcional)</span>
-            </button>
-            <p class="text-center font-mono text-[10px] tracking-[0.14em] text-[#687586] uppercase pt-2">
-                VOLVER – Recuperación Real · Salta
-            </p>
+
+            <!-- 2 Caminos claros: Horio embebido o Esperar X días -->
+            <div id="closingOptions" class="flex flex-col gap-3">
+                <!-- Opción A: Reservar próximo turno (Horio embebido) -->
+                <div class="card-volver p-4 flex flex-col gap-3">
+                    <div class="space-y-1">
+                        <h3 class="text-[15px] font-bold text-white tracking-tight">Reservar próximo turno</h3>
+                        <p id="horioOptionHint" class="text-xs text-[#9CA8B7] leading-relaxed">
+                            Elegí día y hora directamente acá sin salir de esta pantalla.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        id="openHorioBtn"
+                        class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#1F4268] hover:bg-[#2A5482] border border-[#7AA3C8]/30 text-white font-bold text-sm shadow-lg active:scale-[0.98] transition-all duration-150"
+                    >
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span id="openHorioBtnLabel">Ver horarios y reservar</span>
+                    </button>
+                </div>
+
+                <!-- Opción B: Esperar unos días para reevaluar -->
+                <div class="card-volver p-4 flex flex-col gap-3">
+                    <div class="space-y-1">
+                        <h3 class="text-[15px] font-bold text-white tracking-tight">Prefiero esperar unos días</h3>
+                        <p class="text-xs text-[#9CA8B7] leading-relaxed">
+                            Elegí cuándo te queda mejor que te escriba para ver cómo seguís.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-2" role="radiogroup" aria-label="Plazo de seguimiento">
+                        <button
+                            type="button"
+                            data-wait-window="5_7d"
+                            aria-checked="false"
+                            class="wait-chip flex items-center justify-between px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition-all duration-150 bg-[#121212] text-[#DCE3EA] border border-[#DCE3EA]/[0.08] hover:bg-[#1C2026]"
+                        >
+                            <span>En 5 a 7 días</span>
+                            <span class="wait-dot w-4 h-4 rounded-full border-2 border-[#687586] flex items-center justify-center shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-[#7AA3C8] hidden"></span>
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            data-wait-window="14_15d"
+                            aria-checked="false"
+                            class="wait-chip flex items-center justify-between px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition-all duration-150 bg-[#121212] text-[#DCE3EA] border border-[#DCE3EA]/[0.08] hover:bg-[#1C2026]"
+                        >
+                            <span>En 14 a 15 días</span>
+                            <span class="wait-dot w-4 h-4 rounded-full border-2 border-[#687586] flex items-center justify-center shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-[#7AA3C8] hidden"></span>
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            data-wait-window="30_35d"
+                            aria-checked="false"
+                            class="wait-chip flex items-center justify-between px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition-all duration-150 bg-[#121212] text-[#DCE3EA] border border-[#DCE3EA]/[0.08] hover:bg-[#1C2026]"
+                        >
+                            <span>En un mes (30–35 días · control)</span>
+                            <span class="wait-dot w-4 h-4 rounded-full border-2 border-[#687586] flex items-center justify-center shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-[#7AA3C8] hidden"></span>
+                            </span>
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="confirmWaitBtn"
+                        disabled
+                        class="w-full py-2.5 px-4 rounded-full bg-[#242424] hover:bg-[#2E333A] border border-[#DCE3EA]/[0.12] text-white font-semibold text-xs sm:text-sm transition-all duration-150 opacity-50 cursor-not-allowed"
+                    >
+                        Confirmar plazo de seguimiento
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sección Horio Embebido (iframe responsive + respaldo pantalla completa) -->
+            <div id="horioEmbedSection" class="hidden flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <span class="text-xs font-bold text-white">Turnero online · Horio</span>
+                    <div class="flex items-center gap-3">
+                        <a
+                            href="https://horioapp.com/acupuntura-salta"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-[11px] font-semibold text-[#7AA3C8] hover:underline"
+                        >
+                            Abrir en pantalla completa
+                        </a>
+                        <button
+                            type="button"
+                            id="closeHorioBtn"
+                            class="text-[11px] font-semibold text-[#9CA8B7] hover:text-white"
+                        >
+                            Volver
+                        </button>
+                    </div>
+                </div>
+                <iframe
+                    id="horioIframe"
+                    title="Turnero online Horio - Acupuntura Salta"
+                    class="w-full h-[640px] sm:h-[700px] rounded-2xl border border-[#DCE3EA]/[0.15] bg-white"
+                    loading="lazy"
+                    allow="clipboard-write"
+                ></iframe>
+            </div>
+
+            <!-- Confirmación al elegir esperar X días -->
+            <div id="waitConfirmedScreen" class="hidden card-volver p-5 text-center space-y-3">
+                <div class="mx-auto w-12 h-12 rounded-full bg-[#5E8F7A]/20 border border-[#79AD97]/40 flex items-center justify-center text-[#79AD97]">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <p id="waitConfirmedWindow" class="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#79AD97]"></p>
+                <p class="text-sm text-[#EAF1F7] leading-relaxed">
+                    ¡Gracias por registrar cómo seguís! Gabriel ya fue notificado de tu evolución y te va a escribir aproximadamente en el plazo que elegiste.
+                </p>
+            </div>
+
+            <!-- Acciones secundarias discretas -->
+            <div class="flex flex-col gap-2 pt-2">
+                <button
+                    type="button"
+                    id="editResponseBtn"
+                    class="w-full py-2 px-4 rounded-full border border-[#DCE3EA]/[0.08] text-[#9CA8B7] hover:text-white text-xs font-medium transition"
+                >
+                    Editar mi respuesta
+                </button>
+                <button
+                    type="button"
+                    id="successWhatsappBtn"
+                    class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#242424] hover:bg-[#2E333A] border border-[#DCE3EA]/[0.1] text-[#9CA8B7] hover:text-[#F7F9FC] text-xs font-medium active:scale-[0.98] transition-all duration-150"
+                >
+                    <span>Escribirle por WhatsApp (opcional)</span>
+                </button>
+                <p class="text-center font-mono text-[10px] tracking-[0.14em] text-[#687586] uppercase pt-1">
+                    VOLVER – Recuperación Real · Salta
+                </p>
+            </div>
         </section>
 
         <!-- BARRA INFERIOR DE ACCIÓN (Negro base #000000 como marco inferior Android) -->
@@ -664,8 +812,27 @@
             const semaforoToken = (urlParams.get('t') || '').trim();
             const mainEl = document.querySelector('main');
             const footerEl = document.querySelector('footer');
+            const nextSessionBlock = document.getElementById('nextSessionBlock');
             const successScreenEl = document.getElementById('successScreen');
+            const successTitleEl = document.getElementById('successTitle');
+            const clinicalFeedbackCard = document.getElementById('clinicalFeedbackCard');
+            const clinicalFeedbackTag = document.getElementById('clinicalFeedbackTag');
+            const clinicalFeedbackText = document.getElementById('clinicalFeedbackText');
+            const closingOptionsEl = document.getElementById('closingOptions');
+            const openHorioBtn = document.getElementById('openHorioBtn');
+            const openHorioBtnLabel = document.getElementById('openHorioBtnLabel');
+            const horioOptionHint = document.getElementById('horioOptionHint');
+            const horioEmbedSection = document.getElementById('horioEmbedSection');
+            const horioIframe = document.getElementById('horioIframe');
+            const closeHorioBtn = document.getElementById('closeHorioBtn');
+            const waitChips = document.querySelectorAll('.wait-chip');
+            const confirmWaitBtn = document.getElementById('confirmWaitBtn');
+            const waitConfirmedScreen = document.getElementById('waitConfirmedScreen');
+            const waitConfirmedWindow = document.getElementById('waitConfirmedWindow');
+            const editResponseBtn = document.getElementById('editResponseBtn');
             const successWhatsappBtn = document.getElementById('successWhatsappBtn');
+            const HORIO_URL = 'https://horioapp.com/acupuntura-salta';
+            let selectedWaitWindow = '';
 
             // Pre-carga de avatares dinámicos del Semáforo para transición instantánea
             const AVATAR_PATHS = {
@@ -1046,6 +1213,72 @@
 
             if (semaforoToken) {
                 sendWhatsappBtn.innerHTML = DIRECT_SUBMIT_HTML;
+                if (nextSessionBlock) nextSessionBlock.classList.add('hidden');
+            }
+
+            function renderClosingScreen(payload) {
+                const suggest3in1 = Boolean(payload && payload.suggest_3in1);
+                const firstName = (payload && payload.patient_first_name) || '';
+                if (successTitleEl) {
+                    successTitleEl.textContent = firstName ? `¡Listo, ${firstName}!` : '¡Reporte registrado!';
+                }
+
+                if (clinicalFeedbackCard && clinicalFeedbackTag && clinicalFeedbackText) {
+                    if (suggest3in1) {
+                        clinicalFeedbackCard.className = 'rounded-2xl border border-[#DFAA65]/40 bg-[#C98A3A]/15 p-4 space-y-1.5';
+                        clinicalFeedbackTag.className = 'inline-block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#DFAA65]';
+                        clinicalFeedbackTag.textContent = 'Sugerencia clínica · Sesión 3 en 1';
+                        clinicalFeedbackText.textContent = 'Como la molestia todavía persiste, en estos casos conviene abordar la zona con la sesión 3 en 1 para destrabar el cuadro más rápido.';
+                        if (horioOptionHint) {
+                            horioOptionHint.textContent = 'Podés elegir directamente la sesión 3 en 1 en el calendario.';
+                        }
+                        if (openHorioBtnLabel) {
+                            openHorioBtnLabel.textContent = 'Reservar sesión 3 en 1';
+                        }
+                    } else {
+                        clinicalFeedbackCard.className = 'rounded-2xl border border-[#79AD97]/35 bg-[#5E8F7A]/12 p-4 space-y-1.5';
+                        clinicalFeedbackTag.className = 'inline-block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#79AD97]';
+                        clinicalFeedbackTag.textContent = 'Buena evolución';
+                        clinicalFeedbackText.textContent = 'Qué bueno ver que la molestia bajó. Elegí abajo si querés agendar tu próximo turno o preferís esperar unos días para reevaluar.';
+                        if (horioOptionHint) {
+                            horioOptionHint.textContent = 'Elegí día y hora directamente acá sin salir de esta pantalla.';
+                        }
+                        if (openHorioBtnLabel) {
+                            openHorioBtnLabel.textContent = 'Ver horarios y reservar';
+                        }
+                    }
+                }
+
+                if (closingOptionsEl) closingOptionsEl.classList.remove('hidden');
+                if (horioEmbedSection) horioEmbedSection.classList.add('hidden');
+                if (waitConfirmedScreen) waitConfirmedScreen.classList.add('hidden');
+                if (mainEl) mainEl.classList.add('hidden');
+                if (footerEl) footerEl.classList.add('hidden');
+                if (successScreenEl) successScreenEl.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            async function sendSemaforoAction(action, waitWindow) {
+                if (!semaforoToken) return null;
+                try {
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/record_volver_semaforo_action`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: SUPABASE_KEY,
+                            Authorization: `Bearer ${SUPABASE_KEY}`
+                        },
+                        body: JSON.stringify({
+                            p_token: semaforoToken,
+                            p_action: action,
+                            p_wait_window: waitWindow || null
+                        })
+                    });
+                    return await res.json().catch(() => null);
+                } catch (err) {
+                    console.error('Error registrando acción de cierre:', err);
+                    return null;
+                }
             }
 
             // Acción principal: Enviar directo a ficha (si hay ?t=) o por WhatsApp
@@ -1085,9 +1318,10 @@
 
                     const data = await res.json().catch(() => null);
                     if (res.ok && data && data.ok === true) {
-                        if (mainEl) mainEl.classList.add('hidden');
-                        if (footerEl) footerEl.classList.add('hidden');
-                        if (successScreenEl) successScreenEl.classList.remove('hidden');
+                        sendWhatsappBtn.disabled = false;
+                        sendWhatsappBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                        sendWhatsappBtn.innerHTML = prevHtml;
+                        renderClosingScreen(data);
                         return;
                     }
                 } catch (err) {
@@ -1100,6 +1334,91 @@
                 sendWhatsappBtn.innerHTML = prevHtml;
                 openClassicWhatsApp();
             });
+
+            if (openHorioBtn && horioEmbedSection && horioIframe) {
+                openHorioBtn.addEventListener('click', () => {
+                    if (!horioIframe.getAttribute('src')) {
+                        horioIframe.setAttribute('src', HORIO_URL);
+                    }
+                    if (closingOptionsEl) closingOptionsEl.classList.add('hidden');
+                    if (waitConfirmedScreen) waitConfirmedScreen.classList.add('hidden');
+                    horioEmbedSection.classList.remove('hidden');
+                    void sendSemaforoAction('horio_opened', null);
+                });
+            }
+
+            if (closeHorioBtn && horioEmbedSection && closingOptionsEl) {
+                closeHorioBtn.addEventListener('click', () => {
+                    horioEmbedSection.classList.add('hidden');
+                    closingOptionsEl.classList.remove('hidden');
+                });
+            }
+
+            const WAIT_LABELS = {
+                '5_7d': 'Seguimiento estimado: en 5 a 7 días',
+                '14_15d': 'Seguimiento estimado: en 14 a 15 días',
+                '30_35d': 'Seguimiento estimado: en 30 a 35 días (control)'
+            };
+
+            waitChips.forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    selectedWaitWindow = chip.getAttribute('data-wait-window') || '';
+                    waitChips.forEach((c) => {
+                        const isSelected = c === chip;
+                        const outerDot = c.querySelector('.wait-dot');
+                        const innerDot = outerDot ? outerDot.querySelector('span') : null;
+                        c.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                        if (isSelected) {
+                            c.classList.remove('bg-[#121212]', 'text-[#DCE3EA]', 'border-[#DCE3EA]/[0.08]', 'font-medium', 'hover:bg-[#1C2026]');
+                            c.classList.add('bg-[#202833]', 'text-white', 'border-[#426B8F]', 'font-semibold');
+                            if (outerDot) {
+                                outerDot.classList.remove('border-[#687586]');
+                                outerDot.classList.add('border-[#7AA3C8]');
+                            }
+                            if (innerDot) innerDot.classList.remove('hidden');
+                        } else {
+                            c.classList.remove('bg-[#202833]', 'text-white', 'border-[#426B8F]', 'font-semibold');
+                            c.classList.add('bg-[#121212]', 'text-[#DCE3EA]', 'border-[#DCE3EA]/[0.08]', 'font-medium', 'hover:bg-[#1C2026]');
+                            if (outerDot) {
+                                outerDot.classList.remove('border-[#7AA3C8]');
+                                outerDot.classList.add('border-[#687586]');
+                            }
+                            if (innerDot) innerDot.classList.add('hidden');
+                        }
+                    });
+                    if (confirmWaitBtn && selectedWaitWindow) {
+                        confirmWaitBtn.disabled = false;
+                        confirmWaitBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-[#242424]');
+                        confirmWaitBtn.classList.add('bg-[#1F4268]', 'hover:bg-[#2A5482]');
+                    }
+                });
+            });
+
+            if (confirmWaitBtn) {
+                confirmWaitBtn.addEventListener('click', async () => {
+                    if (!selectedWaitWindow) return;
+                    const prevText = confirmWaitBtn.textContent;
+                    confirmWaitBtn.disabled = true;
+                    confirmWaitBtn.textContent = 'Guardando...';
+                    await sendSemaforoAction('wait_followup', selectedWaitWindow);
+                    confirmWaitBtn.disabled = false;
+                    confirmWaitBtn.textContent = prevText;
+                    if (closingOptionsEl) closingOptionsEl.classList.add('hidden');
+                    if (waitConfirmedWindow) {
+                        waitConfirmedWindow.textContent = WAIT_LABELS[selectedWaitWindow] || '';
+                    }
+                    if (waitConfirmedScreen) waitConfirmedScreen.classList.remove('hidden');
+                });
+            }
+
+            if (editResponseBtn) {
+                editResponseBtn.addEventListener('click', () => {
+                    if (successScreenEl) successScreenEl.classList.add('hidden');
+                    if (mainEl) mainEl.classList.remove('hidden');
+                    if (footerEl) footerEl.classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
 
             if (successWhatsappBtn) {
                 successWhatsappBtn.addEventListener('click', () => {
