@@ -521,51 +521,6 @@
                         class="field-volver w-full rounded-xl px-3.5 py-2.5 text-sm resize-none"
                     ></textarea>
                 </div>
-
-                <!-- Próximo turno (se oculta cuando el paciente entra con token ?t=, ya que se resuelve en el cierre interactivo) -->
-                <div id="nextSessionBlock">
-                    <span class="block text-[15px] font-bold text-white tracking-tight mb-2.5">
-                        Próximo turno
-                    </span>
-                    <div class="flex flex-col gap-2" role="radiogroup" aria-label="Próximo turno">
-                        <button
-                            type="button"
-                            data-session="Sí, pasame horarios"
-                            aria-checked="true"
-                            class="session-option flex items-center justify-between px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-150 bg-[#202833] text-white border border-[#426B8F]"
-                        >
-                            <span>Sí, pasame horarios</span>
-                            <span class="session-dot w-4 h-4 rounded-full border-2 border-[#7AA3C8] flex items-center justify-center shrink-0">
-                                <span class="w-2 h-2 rounded-full bg-[#7AA3C8]"></span>
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            data-session="Lo vemos la semana que viene"
-                            aria-checked="false"
-                            class="session-option flex items-center justify-between px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition-all duration-150 bg-[#121212] text-[#9CA8B7] border border-[#DCE3EA]/[0.07] hover:bg-[#1C2026] hover:text-[#F7F9FC]"
-                        >
-                            <span>Lo vemos la semana que viene</span>
-                            <span class="session-dot w-4 h-4 rounded-full border-2 border-[#687586] flex items-center justify-center shrink-0">
-                                <span class="w-2 h-2 rounded-full bg-[#7AA3C8] hidden"></span>
-                            </span>
-                        </button>
-
-                        <button
-                            type="button"
-                            data-session="Por ahora estoy bien"
-                            aria-checked="false"
-                            class="session-option flex items-center justify-between px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition-all duration-150 bg-[#121212] text-[#9CA8B7] border border-[#DCE3EA]/[0.07] hover:bg-[#1C2026] hover:text-[#F7F9FC]"
-                        >
-                            <span>Por ahora estoy bien</span>
-                            <span class="session-dot w-4 h-4 rounded-full border-2 border-[#687586] flex items-center justify-center shrink-0">
-                                <span class="w-2 h-2 rounded-full bg-[#7AA3C8] hidden"></span>
-                            </span>
-                        </button>
-                    </div>
-                </div>
-
                 <!-- Cierre clínico personalizado con Avatar Protocolo -->
                 <div class="subblock-volver p-3 flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl overflow-hidden bg-[#142D49] border border-[#426B8F]/40 shrink-0">
@@ -843,7 +798,6 @@
             const semaforoToken = (urlParams.get('t') || '').trim();
             const mainEl = document.querySelector('main');
             const footerEl = document.querySelector('footer');
-            const nextSessionBlock = document.getElementById('nextSessionBlock');
             const successScreenEl = document.getElementById('successScreen');
             const successTitleEl = document.getElementById('successTitle');
             const clinicalFeedbackCard = document.getElementById('clinicalFeedbackCard');
@@ -891,8 +845,7 @@
                 painLabel: 'Leve / Controlado',
                 avatarBand: 'low',
                 evolution: '',
-                symptoms: new Set(),
-                nextSession: 'Sí, pasame horarios'
+                symptoms: new Set()
             };
 
             // Referencias DOM
@@ -917,7 +870,6 @@
             const evolutionError = document.getElementById('evolutionError');
             const symptomChips = document.querySelectorAll('.symptom-chip');
             const commentInput = document.getElementById('patientComment');
-            const sessionOptions = document.querySelectorAll('.session-option');
             const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
             const copySummaryBtn = document.getElementById('copySummaryBtn');
             const toastEl = document.getElementById('toast');
@@ -1150,34 +1102,6 @@
                 });
             });
 
-            // 5. Selección única: Próximo turno (Grafito VOLVER #202833 + Azul acero #426B8F)
-            sessionOptions.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    state.nextSession = btn.getAttribute('data-session');
-
-                    sessionOptions.forEach((b) => {
-                        const isSelected = b === btn;
-                        const outerDot = b.querySelector('.session-dot');
-                        const innerDot = outerDot.querySelector('span');
-                        b.setAttribute('aria-checked', isSelected ? 'true' : 'false');
-
-                        if (isSelected) {
-                            b.classList.remove('bg-[#121212]', 'text-[#9CA8B7]', 'border-[#DCE3EA]/[0.07]', 'font-medium', 'hover:bg-[#1C2026]', 'hover:text-[#F7F9FC]');
-                            b.classList.add('bg-[#202833]', 'text-white', 'border-[#426B8F]', 'font-semibold');
-                            outerDot.classList.remove('border-[#687586]');
-                            outerDot.classList.add('border-[#7AA3C8]');
-                            innerDot.classList.remove('hidden');
-                        } else {
-                            b.classList.remove('bg-[#202833]', 'text-white', 'border-[#426B8F]', 'font-semibold');
-                            b.classList.add('bg-[#121212]', 'text-[#9CA8B7]', 'border-[#DCE3EA]/[0.07]', 'font-medium', 'hover:bg-[#1C2026]', 'hover:text-[#F7F9FC]');
-                            outerDot.classList.remove('border-[#7AA3C8]');
-                            outerDot.classList.add('border-[#687586]');
-                            innerDot.classList.add('hidden');
-                        }
-                    });
-                });
-            });
-
             // 6. Armado del mensaje BMP limpio (100% compatible con parseSemaforoText del Panel Clínico)
             function buildCleanWhatsAppMessage() {
                 const name = nameInput.value.trim() || 'No indicado';
@@ -1209,7 +1133,6 @@
                     lines.push(`▸ *Nota:* _${comment}_`);
                 }
 
-                lines.push(`▸ *Próximo turno:* ${state.nextSession}`);
 
                 return lines.join('\n');
             }
@@ -1253,7 +1176,6 @@
 
             if (semaforoToken) {
                 sendWhatsappBtn.innerHTML = DIRECT_SUBMIT_HTML;
-                if (nextSessionBlock) nextSessionBlock.classList.add('hidden');
             }
 
             function renderClosingScreen(payload) {
@@ -1336,6 +1258,7 @@
                             apikey: SUPABASE_KEY,
                             Authorization: `Bearer ${SUPABASE_KEY}`
                         },
+                        keepalive: true,
                         body: JSON.stringify({
                             p_token: semaforoToken,
                             p_action: action,
@@ -1380,7 +1303,7 @@
                             p_evolution: state.evolution,
                             p_symptoms: Array.from(state.symptoms),
                             p_comment: commentInput.value.trim(),
-                            p_next_session: state.nextSession
+                            p_next_session: ''
                         })
                     });
 
@@ -1429,6 +1352,7 @@
 
             if (bookedYesBtn && bookedThanksScreen) {
                 bookedYesBtn.addEventListener('click', () => {
+                    void sendSemaforoAction('booked', null);
                     if (horioReturnCard) horioReturnCard.classList.add('hidden');
                     if (closingOptionsEl) closingOptionsEl.classList.add('hidden');
                     if (clinicalFeedbackCard) clinicalFeedbackCard.classList.add('hidden');
@@ -1455,6 +1379,7 @@
 
             if (talkFirstBtn) {
                 talkFirstBtn.addEventListener('click', () => {
+                    void sendSemaforoAction('talk_first', null);
                     if (successWhatsappBtn) successWhatsappBtn.click();
                 });
             }
