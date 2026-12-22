@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Semáforo del Dolor | VOLVER – Recuperación Real</title>
     <meta name="theme-color" content="#000000">
-    <meta name="description" content="Completá tu reporte post-sesión en 30 segundos para evaluar cómo respondió tu cuerpo.">
+    <meta name="description" content="Completá tu reporte post-sesión en 1 minuto para evaluar cómo respondió tu cuerpo.">
 
     <!-- Open Graph / WhatsApp Rich Link Preview -->
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_AR">
     <meta property="og:site_name" content="VOLVER – Recuperación Real">
     <meta property="og:title" content="Semáforo del Dolor | VOLVER">
-    <meta property="og:description" content="Contame en 30 segundos cómo respondió tu cuerpo después de la sesión.">
+    <meta property="og:description" content="Contame en 1 minuto cómo respondió tu cuerpo después de la sesión.">
     <meta property="og:url" content="https://mgabrielchaya1.github.io/semaforo-del-dolor/">
     <meta property="og:image" content="https://mgabrielchaya1.github.io/semaforo-del-dolor/og-preview.jpg">
     <meta property="og:image:secure_url" content="https://mgabrielchaya1.github.io/semaforo-del-dolor/og-preview.jpg">
@@ -24,7 +24,7 @@
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Semáforo del Dolor | VOLVER">
-    <meta name="twitter:description" content="Contame en 30 segundos cómo respondió tu cuerpo después de la sesión.">
+    <meta name="twitter:description" content="Contame en 1 minuto cómo respondió tu cuerpo después de la sesión.">
     <meta name="twitter:image" content="https://mgabrielchaya1.github.io/semaforo-del-dolor/og-preview.jpg">
 
     <!-- Favicon circular oficial VOLVER (#1F4268 + V blanca) -->
@@ -199,6 +199,25 @@
         .avatar-fade {
             transition: opacity 0.22s ease, transform 0.22s ease;
         }
+
+        .choice-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+        .choice-btn {
+            min-height: 44px;
+            padding: 8px 6px;
+            border-radius: 12px;
+            border: 1px solid rgba(220, 227, 234, 0.1);
+            background: #1C2026;
+            color: #9CA8B7;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background-color 150ms, color 150ms;
+        }
+        .choice-btn[aria-checked="true"], .choice-btn[aria-pressed="true"] {
+            background: #1F4268;
+            border-color: rgba(122, 163, 200, 0.6);
+            color: #FFFFFF;
+        }
+        .choice-btn:focus-visible { outline: 2px solid #7AA3C8; outline-offset: 2px; }
     </style>
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-[#1F4268] selection:text-white overflow-x-hidden">
@@ -253,13 +272,13 @@
                     <!-- Texto cercano de bienvenida -->
                     <div class="min-w-0 flex-1">
                         <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7AA3C8]">
-                            Recuperación Real · Check-in 30s
+                            Recuperación Real · Check-in 1 min
                         </p>
                         <h1 id="dynamicGreeting" class="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-white leading-snug mt-0.5 truncate">
                             ¡Hola! ¿Cómo venís hoy?
                         </h1>
                         <p class="text-xs text-[#9CA8B7] leading-relaxed mt-1">
-                            Contame en 30 segundos cómo respondió tu cuerpo después de la sesión.
+                            Contame en 1 minuto cómo respondió tu cuerpo después de la sesión.
                         </p>
                     </div>
                 </div>
@@ -448,62 +467,69 @@
                 </p>
             </section>
 
-            <!-- 4. CAMBIOS NOTADOS (CHIPS ESTILO FILTROS PANEL ANDROID) -->
-            <section class="card-volver p-4 sm:p-5">
+            <!-- 4. DETECTOR DE CAMBIOS -->
+            <section id="changesSection" class="card-volver p-4 sm:p-5">
                 <h2 class="text-[15px] font-bold text-white tracking-tight">
-                    Cambios que notaste estos días
+                    Detector de cambios
                 </h2>
-                <p class="text-xs text-[#9CA8B7] mt-0.5 mb-3.5">Podés tocar todos los que apliquen</p>
+                <p class="text-xs text-[#9CA8B7] mt-0.5 mb-3.5">A veces el cuerpo mejora donde no estás mirando. ¿Cómo está cada cosa comparada con antes de la sesión?</p>
+                <div class="flex flex-col gap-3">
+                    <div>
+                        <span id="lbl-sleep" class="block text-xs font-semibold text-[#F7F9FC] mb-1.5">Dormir</span>
+                        <div class="choice-row" role="radiogroup" aria-labelledby="lbl-sleep">
+                            <button type="button" role="radio" aria-checked="false" data-change="sleep" data-value="better" class="choice-btn">Mejor</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="sleep" data-value="same" class="choice-btn">Igual</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="sleep" data-value="worse" class="choice-btn">Peor</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="lbl-movement" class="block text-xs font-semibold text-[#F7F9FC] mb-1.5">Moverme</span>
+                        <div class="choice-row" role="radiogroup" aria-labelledby="lbl-movement">
+                            <button type="button" role="radio" aria-checked="false" data-change="movement" data-value="better" class="choice-btn">Mejor</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="movement" data-value="same" class="choice-btn">Igual</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="movement" data-value="worse" class="choice-btn">Peor</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="lbl-energy" class="block text-xs font-semibold text-[#F7F9FC] mb-1.5">Energía</span>
+                        <div class="choice-row" role="radiogroup" aria-labelledby="lbl-energy">
+                            <button type="button" role="radio" aria-checked="false" data-change="energy" data-value="better" class="choice-btn">Mejor</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="energy" data-value="same" class="choice-btn">Igual</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="energy" data-value="worse" class="choice-btn">Peor</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="lbl-mood" class="block text-xs font-semibold text-[#F7F9FC] mb-1.5">Ánimo</span>
+                        <div class="choice-row" role="radiogroup" aria-labelledby="lbl-mood">
+                            <button type="button" role="radio" aria-checked="false" data-change="mood" data-value="better" class="choice-btn">Mejor</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="mood" data-value="same" class="choice-btn">Igual</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="mood" data-value="worse" class="choice-btn">Peor</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span id="lbl-meds" class="block text-xs font-semibold text-[#F7F9FC] mb-1.5">Calmantes que tomo</span>
+                        <div class="choice-row" role="radiogroup" aria-labelledby="lbl-meds">
+                            <button type="button" role="radio" aria-checked="false" data-change="meds" data-value="less" class="choice-btn">Menos</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="meds" data-value="same" class="choice-btn">Igual</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="meds" data-value="more" class="choice-btn">Más</button>
+                            <button type="button" role="radio" aria-checked="false" data-change="meds" data-value="none" class="choice-btn">No tomo</button>
+                        </div>
+                    </div>
+                </div>
+                <p id="changesError" class="hidden text-xs font-semibold text-[#E2858E] mt-3">Te falta responder alguna fila.</p>
 
-                <div class="flex flex-wrap gap-2" id="symptomsContainer">
-                    <button type="button" data-symptom="Dormí mejor" class="symptom-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-[#9CA8B7] transition-all duration-150 active:scale-95 hover:text-[#F7F9FC]">
-                        <svg class="w-3.5 h-3.5 text-[#7AA3C8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-                        </svg>
-                        <span>Dormí mejor</span>
-                    </button>
+                <button type="button" id="reactionBtn" aria-pressed="false" class="choice-btn w-full mt-4">Tuve una reacción después de la sesión</button>
+                <p id="reactionHint" class="hidden text-xs text-[#DFAA65] leading-relaxed mt-2">Contame abajo qué notaste. Si es fuerte o empeora, no esperes mi respuesta: escribime ya o consultá a una guardia.</p>
+            </section>
 
-                    <button type="button" data-symptom="Más movilidad" class="symptom-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-[#9CA8B7] transition-all duration-150 active:scale-95 hover:text-[#F7F9FC]">
-                        <svg class="w-3.5 h-3.5 text-[#7AA3C8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-                        </svg>
-                        <span>Más movilidad</span>
-                    </button>
-
-                    <button type="button" data-symptom="Alivio rápido" class="symptom-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-[#9CA8B7] transition-all duration-150 active:scale-95 hover:text-[#F7F9FC]">
-                        <svg class="w-3.5 h-3.5 text-[#79AD97]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
-                        <span>Alivio rápido</span>
-                    </button>
-
-                    <button type="button" data-symptom="Menos rigidez" class="symptom-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-[#9CA8B7] transition-all duration-150 active:scale-95 hover:text-[#F7F9FC]">
-                        <svg class="w-3.5 h-3.5 text-[#79AD97]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span>Menos rigidez</span>
-                    </button>
-
-                    <button type="button" data-symptom="Zona más liviana" class="symptom-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-[#9CA8B7] transition-all duration-150 active:scale-95 hover:text-[#F7F9FC]">
-                        <svg class="w-3.5 h-3.5 text-[#7AA3C8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
-                        </svg>
-                        <span>Zona más liviana</span>
-                    </button>
-
-                    <button type="button" data-symptom="Tensión al moverme" class="symptom-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-[#9CA8B7] transition-all duration-150 active:scale-95 hover:text-[#F7F9FC]">
-                        <svg class="w-3.5 h-3.5 text-[#DFAA65]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-                        </svg>
-                        <span>Tensión al moverme</span>
-                    </button>
-
-                    <button type="button" data-symptom="Reacción post-sesión" class="symptom-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-[#9CA8B7] transition-all duration-150 active:scale-95 hover:text-[#F7F9FC]">
-                        <svg class="w-3.5 h-3.5 text-[#E2858E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span>Reacción post-sesión</span>
-                    </button>
+            <!-- 4b. OBJETIVO (solo si Gabriel lo cargó en la sesión) -->
+            <section id="goalSection" class="hidden card-volver p-4 sm:p-5">
+                <h2 id="goalQuestion" class="text-[15px] font-bold text-white tracking-tight mb-3.5"></h2>
+                <div class="choice-row" role="radiogroup" aria-labelledby="goalQuestion">
+                    <button type="button" role="radio" aria-checked="false" data-progress="none" class="choice-btn">Nada</button>
+                    <button type="button" role="radio" aria-checked="false" data-progress="little" class="choice-btn">Un poco</button>
+                    <button type="button" role="radio" aria-checked="false" data-progress="lots" class="choice-btn">Bastante</button>
+                    <button type="button" role="radio" aria-checked="false" data-progress="full" class="choice-btn">Del todo</button>
                 </div>
             </section>
 
@@ -512,15 +538,22 @@
                 <!-- Nota opcional -->
                 <div>
                     <label for="patientComment" class="block text-[15px] font-bold text-white tracking-tight mb-2">
-                        ¿Algo más que quieras contarme? <span class="text-xs font-normal text-[#687586]">(opcional)</span>
+                        ¿Qué pudiste hacer que antes te costaba? <span class="text-xs font-normal text-[#687586]">(opcional)</span>
                     </label>
                     <textarea
                         id="patientComment"
                         rows="2"
-                        placeholder="Ej. Me tiró un poco al levantarme, pude volver a entrenar..."
+                        placeholder="Ej. Pude atarme los cordones sin dolor. También contame si algo te molestó."
                         class="field-volver w-full rounded-xl px-3.5 py-2.5 text-sm resize-none"
                     ></textarea>
                 </div>
+                <!-- Permiso opcional: solo con link directo, porque se guarda en la ficha -->
+                <label id="consentRow" class="hidden subblock-volver p-3 flex items-start gap-3 cursor-pointer">
+                    <input type="checkbox" id="marketingConsent" class="mt-0.5 w-5 h-5 shrink-0 accent-[#426B8F]">
+                    <span class="text-xs text-[#9CA8B7] leading-relaxed">
+                        <strong class="text-[#F7F9FC] font-semibold">Opcional:</strong> Autorizo a Volver a publicar mis respuestas sin mi nombre ni datos que me identifiquen. Puedo retirar este permiso cuando quiera escribiéndole a Gabriel.
+                    </span>
+                </label>
                 <!-- Cierre clínico personalizado con Avatar Protocolo -->
                 <div class="subblock-volver p-3 flex items-center gap-3">
                     <div class="w-12 h-12 rounded-xl overflow-hidden bg-[#142D49] border border-[#426B8F]/40 shrink-0">
@@ -552,6 +585,16 @@
                         Ya quedó guardado en tu ficha clínica y Gabriel recibió tu evolución.
                     </p>
                 </div>
+            </div>
+
+            <!-- Comparación: llegó / salió / hoy -->
+            <div id="painJourney" class="hidden card-volver p-4">
+                <div class="grid grid-cols-3 text-center">
+                    <div><span id="journeyBefore" class="block font-mono text-2xl font-bold text-[#9CA8B7]"></span><span class="text-[11px] text-[#9CA8B7]">Llegaste</span></div>
+                    <div><span id="journeyAfter" class="block font-mono text-2xl font-bold text-[#7AA3C8]"></span><span class="text-[11px] text-[#9CA8B7]">Saliste</span></div>
+                    <div><span id="journeyToday" class="block font-mono text-2xl font-bold text-white"></span><span class="text-[11px] text-[#9CA8B7]">Hoy</span></div>
+                </div>
+                <p id="journeyText" class="text-sm text-[#EAF1F7] leading-relaxed text-center mt-3"></p>
             </div>
 
             <!-- Banner clínico condicional (3 en 1 o evolución favorable) -->
@@ -845,8 +888,13 @@
                 painLabel: 'Leve / Controlado',
                 avatarBand: 'low',
                 evolution: '',
-                symptoms: new Set()
+                symptoms: new Set(),
+                changes: {},
+                goal: '',
+                goalProgress: ''
             };
+            const CHANGE_KEYS = ['sleep', 'movement', 'energy', 'mood', 'meds'];
+            const REACTION = 'Reacción post-sesión';
 
             // Referencias DOM
             const greetingEl = document.getElementById('dynamicGreeting');
@@ -868,7 +916,14 @@
             const evolutionSection = document.getElementById('evolutionSection');
             const evolutionCards = document.querySelectorAll('.evolution-card');
             const evolutionError = document.getElementById('evolutionError');
-            const symptomChips = document.querySelectorAll('.symptom-chip');
+            const changesSection = document.getElementById('changesSection');
+            const changesError = document.getElementById('changesError');
+            const changeBtns = document.querySelectorAll('[data-change]');
+            const reactionBtn = document.getElementById('reactionBtn');
+            const goalSection = document.getElementById('goalSection');
+            const goalQuestion = document.getElementById('goalQuestion');
+            const progressBtns = document.querySelectorAll('[data-progress]');
+            const consentInput = document.getElementById('marketingConsent');
             const commentInput = document.getElementById('patientComment');
             const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
             const copySummaryBtn = document.getElementById('copySummaryBtn');
@@ -1086,28 +1141,73 @@
                 });
             });
 
-            // 4. Selección múltiple: Chips estilo filtro activo Android (Azul VOLVER #1F4268 + texto #FFFFFF)
-            symptomChips.forEach((chip) => {
-                chip.addEventListener('click', () => {
-                    const val = chip.getAttribute('data-symptom');
-                    if (state.symptoms.has(val)) {
-                        state.symptoms.delete(val);
-                        chip.classList.remove('bg-[#1F4268]', 'border-[#7AA3C8]/45', 'text-white');
-                        chip.classList.add('bg-[#1C2026]', 'border-[#DCE3EA]/[0.08]', 'text-[#9CA8B7]');
-                    } else {
-                        state.symptoms.add(val);
-                        chip.classList.remove('bg-[#1C2026]', 'border-[#DCE3EA]/[0.08]', 'text-[#9CA8B7]');
-                        chip.classList.add('bg-[#1F4268]', 'border-[#7AA3C8]/45', 'text-white');
+            // 4. Detector de cambios, reacción y objetivo
+            changeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.change;
+                    state.changes[key] = btn.dataset.value;
+                    changeBtns.forEach((b) => {
+                        if (b.dataset.change === key) b.setAttribute('aria-checked', String(b === btn));
+                    });
+                    if (CHANGE_KEYS.every((k) => state.changes[k])) {
+                        changesError.classList.add('hidden');
+                        changesSection.style.borderColor = '';
                     }
                 });
             });
+
+            reactionBtn.addEventListener('click', () => {
+                const active = !state.symptoms.has(REACTION);
+                if (active) state.symptoms.add(REACTION);
+                else state.symptoms.delete(REACTION);
+                reactionBtn.setAttribute('aria-pressed', String(active));
+                document.getElementById('reactionHint').classList.toggle('hidden', !active);
+            });
+
+            progressBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.goalProgress = btn.dataset.progress;
+                    progressBtns.forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
+                });
+            });
+
+            // El objetivo se pide a la base con el token: no viaja en el link de WhatsApp
+            async function loadGoal() {
+                try {
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_volver_semaforo_context`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            apikey: SUPABASE_KEY,
+                            Authorization: `Bearer ${SUPABASE_KEY}`
+                        },
+                        body: JSON.stringify({ p_token: semaforoToken })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data || !data.goal) return;
+                    state.goal = String(data.goal);
+                    const goalText = state.goal.charAt(0).toLowerCase() + state.goal.slice(1);
+                    goalQuestion.textContent = `Tu objetivo: ${goalText}. ¿Cuánto lo recuperaste?`;
+                    goalSection.classList.remove('hidden');
+                } catch (err) {
+                    // Sin objetivo el Semáforo se responde igual
+                }
+            }
+
+            if (semaforoToken) {
+                document.getElementById('consentRow').classList.remove('hidden');
+                void loadGoal();
+            }
 
             // 6. Armado del mensaje BMP limpio (100% compatible con parseSemaforoText del Panel Clínico)
             function buildCleanWhatsAppMessage() {
                 const name = nameInput.value.trim() || 'No indicado';
                 const zone = zoneInput.value.trim();
                 const comment = commentInput.value.trim();
-                const symptomsList = Array.from(state.symptoms);
+                const symptomsList = [...changeBtns]
+                    .filter((b) => b.getAttribute('aria-checked') === 'true')
+                    .map((b) => `${document.getElementById(`lbl-${b.dataset.change}`).textContent}: ${b.textContent.toLowerCase()}`)
+                    .concat(Array.from(state.symptoms));
 
                 const lines = [
                     '*SEGUIMIENTO VOLVER*',
@@ -1145,6 +1245,12 @@
                     evolutionSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     return false;
                 }
+                if (!CHANGE_KEYS.every((k) => state.changes[k])) {
+                    changesError.classList.remove('hidden');
+                    changesSection.style.borderColor = 'rgba(196, 90, 101, 0.65)';
+                    changesSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                }
                 return true;
             }
 
@@ -1178,11 +1284,40 @@
                 sendWhatsappBtn.innerHTML = DIRECT_SUBMIT_HTML;
             }
 
+            // Devuelve true si hoy duele más que al salir de la sesión
+            function renderPainJourney(payload, today) {
+                const card = document.getElementById('painJourney');
+                const before = payload ? payload.eva_before : null;
+                const after = payload ? payload.eva_after : null;
+                const complete = typeof before === 'number' && typeof after === 'number';
+                card.classList.toggle('hidden', !complete);
+                if (!complete) return false;
+
+                document.getElementById('journeyBefore').textContent = before;
+                document.getElementById('journeyAfter').textContent = after;
+                document.getElementById('journeyToday').textContent = today;
+
+                let text;
+                if (today > after) {
+                    text = today < before
+                        ? 'Hoy duele más que al salir, pero menos que cuando llegaste. Voy a revisar tu caso.'
+                        : 'Hoy duele más que al salir de la sesión. Voy a revisar tu caso.';
+                } else if (today < before) {
+                    const diff = before - today;
+                    text = `Bajaste ${diff} ${diff === 1 ? 'punto' : 'puntos'} desde que llegaste.`;
+                } else {
+                    text = 'El dolor sigue parecido a cuando llegaste. Lo tengo en cuenta para el próximo paso.';
+                }
+                document.getElementById('journeyText').textContent = text;
+                return today > after;
+            }
+
             function renderClosingScreen(payload) {
                 // Regla 3 en 1: solo con dolor 7/10 o más (se decide acá aunque el servidor tenga otra regla)
                 const payloadEva = payload && payload.eva !== undefined && payload.eva !== null ? Number(payload.eva) : NaN;
                 const reportedEva = Number.isFinite(payloadEva) ? payloadEva : Number(state.painLevel);
                 const suggest3in1 = reportedEva >= HIGH_PAIN_THRESHOLD;
+                const painRose = renderPainJourney(payload, reportedEva);
                 const firstName = (payload && payload.patient_first_name) || '';
                 closingFirstName = firstName;
                 if (successTitleEl) {
@@ -1224,7 +1359,7 @@
                     } else {
                         clinicalFeedbackCard.className = 'rounded-2xl border border-[#79AD97]/35 bg-[#5E8F7A]/12 p-4 space-y-1.5';
                         clinicalFeedbackTag.className = 'inline-block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#79AD97]';
-                        const isLowPain = reportedEva <= 3;
+                        const isLowPain = reportedEva <= 3 && !painRose;
                         clinicalFeedbackTag.textContent = isLowPain ? 'Buena evolución' : 'Evolución registrada';
                         clinicalFeedbackText.textContent = isLowPain
                             ? 'Qué bueno ver que la molestia bajó. Elegí abajo si querés agendar tu próximo turno o preferís esperar unos días para reevaluar.'
@@ -1303,7 +1438,12 @@
                             p_evolution: state.evolution,
                             p_symptoms: Array.from(state.symptoms),
                             p_comment: commentInput.value.trim(),
-                            p_next_session: ''
+                            p_next_session: '',
+                            p_extra: {
+                                changes: state.changes,
+                                goal_progress: state.goalProgress || null,
+                                marketing_consent: consentInput.checked
+                            }
                         })
                     });
 
