@@ -240,7 +240,7 @@
             <!-- Pastilla derecha estilo botón "Nube" del Panel Android -->
             <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1C2026] border border-[#DCE3EA]/[0.08] text-xs font-semibold text-[#F7F9FC]">
                 <span class="w-2 h-2 rounded-full bg-[#DFAA65]"></span>
-                <span>Día 3 · Semáforo</span>
+                <span id="modePill">Día 3 · Semáforo</span>
             </div>
         </header>
 
@@ -781,6 +781,41 @@
                 <p class="text-center font-mono text-[10px] tracking-[0.14em] text-[#687586] uppercase pt-1">
                     VOLVER – Recuperación Real · Salta
                 </p>
+            </div>
+        </section>
+
+        <!-- CONTROL DE 30 DÍAS (?m=30): dos preguntas, aparte del Semáforo del Día 3 -->
+        <section id="monthScreen" class="hidden px-4 py-6 flex-1">
+            <div class="flex flex-col gap-4">
+                <div class="px-1">
+                    <h1 id="monthTitle" class="text-[22px] font-extrabold tracking-tight text-white leading-snug">Pasó un mes de tu última sesión</h1>
+                    <p class="text-sm text-[#9CA8B7] leading-relaxed mt-1">Son dos preguntas y me ayudan a saber cuánto duró el efecto.</p>
+                </div>
+                <div class="card-volver p-4 sm:p-5">
+                    <h2 id="monthEvaLabel" class="text-[15px] font-bold text-white mb-1">¿Cuánto te duele hoy?</h2>
+                    <p class="text-xs text-[#9CA8B7] mb-3">0 es sin dolor, 10 es el peor dolor.</p>
+                    <div id="monthEva" role="radiogroup" aria-labelledby="monthEvaLabel" class="grid grid-cols-6 gap-1.5"></div>
+                </div>
+                <div class="card-volver p-4 sm:p-5">
+                    <h2 id="monthLastedLabel" class="text-[15px] font-bold text-white mb-3">¿Cuánto te duró la mejora?</h2>
+                    <div id="monthLasted" role="radiogroup" aria-labelledby="monthLastedLabel" class="grid grid-cols-1 gap-2">
+                        <button type="button" role="radio" aria-checked="false" data-lasted="still" class="choice-btn">Sigo mejor que antes</button>
+                        <button type="button" role="radio" aria-checked="false" data-lasted="weeks" class="choice-btn">Unas semanas</button>
+                        <button type="button" role="radio" aria-checked="false" data-lasted="days" class="choice-btn">Unos días</button>
+                        <button type="button" role="radio" aria-checked="false" data-lasted="none" class="choice-btn">No noté mejora</button>
+                    </div>
+                </div>
+                <p id="monthError" role="alert" class="hidden text-sm font-semibold text-[#E2858E] px-1"></p>
+                <button type="button" id="monthSendBtn" class="w-full py-3.5 px-5 rounded-full bg-[#1F4268] hover:bg-[#2A5482] border border-[#7AA3C8]/25 text-white font-bold text-[15px]">Enviar</button>
+                <button type="button" id="monthWhatsappBtn" class="hidden w-full py-3 px-5 rounded-full bg-[#242424] border border-[#DCE3EA]/[0.08] text-[#F7F9FC] font-semibold text-sm">Mandarlo por WhatsApp</button>
+            </div>
+        </section>
+        <section id="monthDone" class="hidden px-4 py-8 flex-1">
+            <div class="flex flex-col gap-4">
+                <h2 id="monthDoneTitle" class="text-[22px] font-extrabold text-white">¡Gracias!</h2>
+                <p id="monthDoneText" class="text-sm text-[#EAF1F7] leading-relaxed"></p>
+                <a href="https://horioapp.com/acupuntura-salta" target="_blank" rel="noopener noreferrer" class="block w-full py-3.5 px-5 rounded-full bg-[#1F4268] hover:bg-[#2A5482] border border-[#7AA3C8]/25 text-white text-center font-bold text-[15px]">Ver horarios disponibles</a>
+                <p class="text-xs text-[#9CA8B7] text-center">Si no necesitás turno, ya podés cerrar esta página.</p>
             </div>
         </section>
 
@@ -1407,6 +1442,104 @@
                 }
             }
 
+            // Control de 30 días: pantalla propia, no toca el formulario del Día 3
+            function initMonthCheck() {
+                const screen = document.getElementById('monthScreen');
+                const done = document.getElementById('monthDone');
+                const errorEl = document.getElementById('monthError');
+                const sendBtn = document.getElementById('monthSendBtn');
+                const whatsappBtn = document.getElementById('monthWhatsappBtn');
+                const evaBox = document.getElementById('monthEva');
+                const lastedBtns = Array.from(document.querySelectorAll('[data-lasted]'));
+                const answer = { eva: null, lasted: '' };
+
+                document.title = 'Control de 30 días | VOLVER – Recuperación Real';
+                document.getElementById('modePill').textContent = 'Control · 30 días';
+                mainEl.classList.add('hidden');
+                footerEl.classList.add('hidden');
+                screen.classList.remove('hidden');
+                const firstName = nameInput.value.trim().split(/\s+/)[0];
+                if (firstName) {
+                    document.getElementById('monthTitle').textContent = `${firstName}, pasó un mes de tu última sesión`;
+                }
+
+                const check = (buttons, chosen) => buttons.forEach((b) => b.setAttribute('aria-checked', String(b === chosen)));
+                for (let n = 0; n <= 10; n += 1) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'choice-btn font-mono';
+                    btn.style.fontSize = '15px';
+                    btn.textContent = n;
+                    btn.setAttribute('role', 'radio');
+                    btn.setAttribute('aria-checked', 'false');
+                    btn.addEventListener('click', () => {
+                        answer.eva = n;
+                        check(Array.from(evaBox.children), btn);
+                    });
+                    evaBox.appendChild(btn);
+                }
+                lastedBtns.forEach((btn) => btn.addEventListener('click', () => {
+                    answer.lasted = btn.getAttribute('data-lasted');
+                    check(lastedBtns, btn);
+                }));
+
+                const missingAnswer = () => {
+                    const msg = answer.eva === null
+                        ? 'Marcá cuánto te duele hoy.'
+                        : answer.lasted ? '' : 'Elegí cuánto te duró la mejora.';
+                    errorEl.textContent = msg;
+                    errorEl.classList.toggle('hidden', !msg);
+                    return Boolean(msg);
+                };
+
+                sendBtn.addEventListener('click', async () => {
+                    if (missingAnswer()) return;
+                    sendBtn.disabled = true;
+                    sendBtn.textContent = 'Enviando...';
+                    let data = null;
+                    try {
+                        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_volver_semaforo_30`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                apikey: SUPABASE_KEY,
+                                Authorization: `Bearer ${SUPABASE_KEY}`
+                            },
+                            body: JSON.stringify({ p_token: semaforoToken, p_eva: answer.eva, p_lasted: answer.lasted })
+                        });
+                        data = await res.json().catch(() => null);
+                    } catch (err) {
+                        console.error('Error enviando el control de 30 días:', err);
+                    }
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = 'Enviar';
+                    if (!data || data.ok !== true) {
+                        errorEl.textContent = 'No se pudo guardar. Probá de nuevo o mandámelo por WhatsApp.';
+                        errorEl.classList.remove('hidden');
+                        whatsappBtn.classList.remove('hidden');
+                        return;
+                    }
+                    if (data.patient_first_name) {
+                        document.getElementById('monthDoneTitle').textContent = `¡Gracias, ${data.patient_first_name}!`;
+                    }
+                    document.getElementById('monthDoneText').textContent = answer.eva >= HIGH_PAIN_THRESHOLD
+                        ? 'Con ese dolor quiero ver tu caso. Te voy a escribir por WhatsApp. Si preferís, ya podés elegir un horario.'
+                        : answer.lasted === 'still' && answer.eva <= 3
+                            ? 'Qué bueno que se sostenga. Si querés hacer un control, podés elegir el horario acá.'
+                            : 'Ya lo tengo en tu ficha. Si querés que lo trabajemos, podés elegir el horario acá.';
+                    screen.classList.add('hidden');
+                    done.classList.remove('hidden');
+                    window.scrollTo({ top: 0 });
+                });
+
+                whatsappBtn.addEventListener('click', () => {
+                    if (missingAnswer()) return;
+                    const lastedText = lastedBtns.find((b) => b.getAttribute('data-lasted') === answer.lasted).textContent;
+                    const text = `Control de 30 días\nDolor hoy: ${answer.eva}/10\nCuánto duró la mejora: ${lastedText}`;
+                    window.open(`https://api.whatsapp.com/send?phone=${CLINIC_PHONE}&text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+                });
+            }
+
             // Acción principal: Enviar directo a ficha (si hay ?t=) o por WhatsApp
             sendWhatsappBtn.addEventListener('click', async () => {
                 if (!validateForm()) return;
@@ -1628,6 +1761,7 @@
             // Inicialización
             initFromURLParams();
             updatePainUI(painSlider.value);
+            if (semaforoToken && urlParams.get('m') === '30') initMonthCheck();
         })();
     </script>
 </body>
