@@ -788,7 +788,7 @@
         <section id="monthScreen" class="hidden px-4 py-6 flex-1">
             <div class="flex flex-col gap-4">
                 <div class="px-1">
-                    <h1 id="monthTitle" class="text-[22px] font-extrabold tracking-tight text-white leading-snug">Pasó un mes de tu última sesión</h1>
+                    <h1 id="monthTitle" class="text-[22px] font-extrabold tracking-tight text-white leading-snug">¿Cómo estás hoy?</h1>
                     <p class="text-sm text-[#9CA8B7] leading-relaxed mt-1">Son dos preguntas y me ayudan a saber cuánto duró el efecto.</p>
                 </div>
                 <div class="card-volver p-4 sm:p-5">
@@ -1460,7 +1460,7 @@
                 screen.classList.remove('hidden');
                 const firstName = nameInput.value.trim().split(/\s+/)[0];
                 if (firstName) {
-                    document.getElementById('monthTitle').textContent = `${firstName}, pasó un mes de tu última sesión`;
+                    document.getElementById('monthTitle').textContent = `${firstName}, ¿cómo estás hoy?`;
                 }
 
                 const check = (buttons, chosen) => buttons.forEach((b) => b.setAttribute('aria-checked', String(b === chosen)));
