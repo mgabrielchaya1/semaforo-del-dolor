@@ -14,7 +14,7 @@ Publicada con GitHub Pages: `https://mgabrielchaya1.github.io/semaforo-del-dolor
 - Sin build, sin dependencias, sin tests. Tailwind se carga desde el CDN (`cdn.tailwindcss.com`) y se configura inline con la paleta `volver.*`.
 - **Las imágenes de los avatares están embebidas en base64** dentro de `index.html` (en `<img src="data:...">` y en `AVATAR_PATHS`). Por eso el archivo pesa ~330 KB aunque tenga ~1000 líneas: no leerlo entero; usar `grep`/`sed` y filtrar las líneas con `data:image`.
 - `assets/*.jpg` son las fuentes de esos avatares; el HTML **no** las referencia. Si se cambia un avatar, hay que re-codificarlo a base64 y reemplazarlo en el HTML.
-- `og-preview.jpg` (1200×630) es la miniatura que muestra WhatsApp al compartir el link; la referencian las meta `og:image`/`twitter:image` con URL absoluta.
+- `og-preview-claro.jpg` (1200×630) es la miniatura que muestra WhatsApp al compartir el link; la referencian las meta `og:image`/`twitter:image` con URL absoluta.
 
 ## Cómo probar
 
